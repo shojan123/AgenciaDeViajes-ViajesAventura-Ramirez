@@ -1,0 +1,15 @@
+# Proteger archivos binarios contra conversion de saltos de linea
+*.pdf binary
+*.docx binary
+*.png binary
+*.db binary
+*.sqlite binary
+
+# Normalizar archivos de texto a LF en el repositorio
+*.py text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+.env.example text eol=lf
+.gitignore text eol=lf

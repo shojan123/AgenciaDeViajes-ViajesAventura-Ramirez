@@ -1,0 +1,5 @@
+# Dependencias oficiales verificadas en PyPI para Viajes Aventura (ES4 - TI3021)
+# - cryptography: Argon2id (hash de contrasenas con sal) y Fernet (cifrado autenticado AES-128-CBC + HMAC-SHA256)
+# - python-dotenv: carga segura de variables desde .env sin credenciales en el codigo fuente
+cryptography>=44,<52
+python-dotenv>=1,<2
