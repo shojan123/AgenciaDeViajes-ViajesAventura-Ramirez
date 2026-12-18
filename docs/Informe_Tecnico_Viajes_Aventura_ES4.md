@@ -115,16 +115,18 @@ El diagrama `docs/diagramas/casos_de_uso.png` representa a los actores **Cliente
 
 ## 3. Planificacion Agil del Proyecto (Criterio 4.1.3)
 
-### 3.1 Roles Agiles y Responsabilidades en Ejecucion Individual (4.1.3.G.9)
+### 3.1 Roles Agiles y Simulacion de Equipo con Agentes Especializados (4.1.3.G.9)
 
-Aunque el proyecto fue ejecutado de forma individual por **Benjamin Ramirez**, se adopto una disciplina agil con **separacion explicita de roles por fase y puertas de calidad (Definition of Done)** para evitar sesgos de auto-aprobacion y asegurar escalabilidad inmediata a un equipo de 2 a 3 integrantes:
+Dado que el proyecto fue ejecutado en modalidad individual por **Benjamin Ramirez**, se aplico un modelo agil de **gobierno humano multi-agente** en el que el estudiante ejerce como **Lider de Proyecto, Product Owner y Revisor Tecnico Final**, coordinando **tres perfiles de agentes de IA especializados** que simulan los roles de un equipo de 3 integrantes. Ningun artefacto propuesto por un agente se integra al repositorio sin revision critica, validacion de pruebas y aprobacion explicita del estudiante:
 
-| Rol Agil | Responsabilidades Principales | Como se aplica en modalidad individual | Escalabilidad (equipo 2-3) |
+| Rol / Agente | Quien lo ejerce | Foco de Trabajo Simulado | Control de Calidad y Aprobacion Humana |
 | --- | --- | --- | --- |
-| Product Owner / Lider de Proyecto | Definir vision del cliente, priorizar Product Backlog (MoSCoW), validar criterios de aceptacion y comunicacion con el docente. | Sesion de refinamiento al inicio de cada semana contrastando contra la guia y rubrica ES4. | Integrante 1 (Lider) |
-| Scrum Master | Gestionar el flujo de sprints, eliminar bloqueos tecnicos, controlar cronograma y conducir retrospectivas. | Timeboxing semanal, registro de riesgos y cierre de sprint solo si pasan pruebas + auditoria. | Integrante 1 o rotativo |
-| Desarrollador POO & Persistencia | Implementar dominio orientado a objetos, esquema SQLite, repositorios, servicios y CLI respetando UML. | Bloques de desarrollo incremental con commits/pruebas por historia de usuario. | Integrante 2 |
-| Especialista Seguridad & QA | Disenar controles criptograficos, pruebas de seguridad, auditoria AST y validacion critica de IA. | Revision independiente al final de cada sprint con `unittest` y `auditar_seguridad.py`. | Integrante 3 |
+| **Lider de Proyecto / Product Owner / Scrum Master** | **Benjamin Ramirez (Humano)** | Vision de negocio, priorizacion MoSCoW, planificacion de sprints, comunicacion docente, validacion final y defensa individual. | Define prompts acotados, revisa coherencia contra la rubrica y decide *Acepto / Modifico / Descarto* en cada entrega. |
+| **Agente 1 — Analista de Requerimientos y Modelado** | Agente IA (simula Integrante 1) | Levantamiento formal de 16 RF y 10 RNF, trazabilidad y borradores de diagramas BPMN 2.0, Casos de Uso, Clases UML y DER. | Benjamin verifica cobertura total de las 5 problematicas, inspecciona visualmente los 6 diagramas y corrige cruces o inconsistencias. |
+| **Agente 2 — Desarrollador Backend POO y Persistencia** | Agente IA (simula Integrante 2) | Propuestas de implementacion en 5 capas (`dominio`, `repositorio`, `servicios`, `cli`) y esquema SQLite (`db/schema.sql`). | Benjamin refina la arquitectura POO (ABC + Strategy), impone transacciones atomicas anti-sobreventa y corrige cierre de SQLite en Windows. |
+| **Agente 3 — Especialista en Seguridad, QA y Auditoria** | Agente IA (simula Integrante 3) | Analisis de amenazas OWASP/CWE, suite de 22 pruebas `unittest`, demostracion integral y auditoria estatica AST (`auditar_seguridad.py`). | Benjamin rechaza hashing debil (SHA-256), adopta Argon2id + Fernet + indice ciego HMAC-SHA256 y exige 0 hallazgos AST antes de cerrar cada sprint. |
+
+Este esquema conserva la separacion de responsabilidades de un equipo Scrum real de 2 a 3 personas y garantiza trazabilidad completa entre cada sprint, el agente consultado y el refinamiento tecnico propio (ver `docs/bitacora_ia.md`).
 
 ### 3.2 Product Backlog Priorizado (4.1.3.G.10)
 
@@ -169,9 +171,18 @@ Aunque el proyecto fue ejecutado de forma individual por **Benjamin Ramirez**, s
 
 ## 4. Implementacion en Python, POO y Persistencia (Criterio 4.1.4)
 
-### 4.1 Arquitectura y Decisiones Tecnicas
+### 4.1 Plan de Arquitectura en 5 Capas y Decisiones Tecnicas
 
-Se eligio una arquitectura limpia en cinco capas desacopladas (`dominio`, `infraestructura`, `repositorio`, `servicios`, `cli`) con inyeccion de dependencias mediante `ContenedorAplicacion`:
+El diseno arquitectonico del sistema se documenta en `docs/diagramas/arquitectura_sistema.png` (**Figura 6**). Se adopto una **arquitectura limpia en cinco capas desacopladas** con inyeccion de dependencias centralizada en `ContenedorAplicacion` (`cli/interfaz.py`), separando estrictamente la presentacion, las reglas de negocio, el modelo POO, la persistencia y la seguridad:
+
+| Capa | Modulos del Repositorio | Responsabilidad Principal | Regla de Dependencia |
+| --- | --- | --- | --- |
+| 1. Presentacion (CLI) | `main.py`, `cli/interfaz.py` | Menus por rol (`Administrador` / `Cliente`), captura segura de claves (`getpass`), formato CLP y captura limpia de errores. | Invoca solo a `servicios/`. |
+| 2. Servicios | `servicios/auth_service.py`, `destino_service.py`, `paquete_service.py`, `reserva_service.py` | Orquestacion de casos de uso, validacion RBAC (`exigir_permiso`), bloqueo por fuerza bruta y registro de auditoria. | Usa `dominio/`, `repositorio/` e `infraestructura/`. |
+| 3. Dominio (POO) | `dominio/usuario.py`, `politica_precio.py`, `destino.py`, `paquete.py`, `reserva.py`, `validaciones.py`, `excepciones.py` | Entidades del negocio, 4 pilares de POO, validacion RUT modulo 11, politicas de precio y reglas puras. | Independiente de SQLite y CLI (cero acoplamiento a BD). |
+| 4. Repositorios | `repositorio/base.py`, `usuario_repo.py`, `destino_repo.py`, `paquete_repo.py`, `reserva_repo.py`, `auditoria_repo.py` | Patron Repository sobre SQLite con SQL 100% parametrizado (`?`), relacion N:M y reservas atomicas. | Traduce filas SQL ↔ entidades de `dominio/`. |
+| 5. Infraestructura | `infraestructura/configuracion.py`, `seguridad.py`, `conexion.py`, `auditoria.py`, `db/schema.sql` | Carga fail-fast de `.env`, Argon2id/Fernet/HMAC, sesiones transaccionales SQLite (WAL + FK) y log dual. | Unica capa que toca sistema de archivos, `.env` y criptografia. |
+
 - **SQLite 3** como motor relacional: ofrece integridad referencial (`PRAGMA foreign_keys = ON`), transacciones ACID con modo WAL, restricciones `CHECK`/`UNIQUE` y despliegue inmediato sin dependencias de servidor externo para la evaluacion.
 - **Interfaz de Consola CLI:** facilita un codigo limpio, legible y auditado, con entrada oculta de contrasenas (`getpass`), menus especificos por rol y cero superficie de ataque web innecesaria (XSS/CSRF).
 
@@ -213,19 +224,19 @@ Se implemento el auditor automatizado `auditar_seguridad.py` (ejecutado tambien 
 
 ---
 
-## 6. Uso Critico de Herramientas de Inteligencia Artificial (Criterio 4.1.4.I.16)
+## 6. Uso Critico de Inteligencia Artificial y Trabajo Multi-Agente (Criterio 4.1.4.I.16)
 
-El detalle completo de prompts, propuestas iniciales y justificaciones tecnicas se encuentra en `docs/bitacora_ia.md`. A continuacion se resumen las 7 decisiones criticas mas relevantes:
+Para suplir la dinamica de un equipo de 2 a 3 integrantes en modalidad individual sin perder revision cruzada, se organizo el trabajo en **tres agentes especializados supervisados por Benjamin Ramirez** (*Agente 1: Analista/Modelado*, *Agente 2: Backend POO/BD* y *Agente 3: Seguridad/QA*). Cada entrega paso por inspeccion de codigo, ejecucion de `unittest` y auditoria AST antes de ser aceptada. El detalle completo figura en `docs/bitacora_ia.md`:
 
-| ID | Tema | Sugerencia Inicial IA | Decision | Mejora Tecnica Implementada |
-| --- | --- | --- | --- | --- |
-| IA-01 | Hashing de contrasenas | `hashlib.sha256` con sal | **Descarto** | `Argon2id` (64 MiB, 3 iter., sal 16 bytes) via `cryptography`. |
-| IA-02 | Correo y PII en SQLite | Cifrar RUT/fono y dejar correo en texto plano | **Modifico** | Cifrar tambien `correo` con Fernet + agregar `correo_indice` HMAC-SHA256. |
-| IA-03 | Descuento de cupos en reserva | `SELECT` previo y luego `UPDATE` separado | **Modifico** | `UPDATE` condicional atomico (`WHERE cupos_disponibles >= ?`) + `CHECK` SQL. |
-| IA-04 | Roles y calculo de precios | Condicionales `if/elif` procedurales | **Modifico** | `Usuario(ABC)` + `PoliticaPrecio(ABC)` (Strategy) con herencia y polimorfismo real. |
-| IA-05 | Mensajes de error en login | Distinguir usuario inexistente vs clave mala | **Descarto** | Mensaje generico `"Credenciales invalidas."` + bloqueo temporal persistente. |
-| IA-06 | Cierre de SQLite en Windows | `with sqlite3.connect(...)` sin `.close()` | **Modifico** | `finally: con.close()` en `GestorConexion` y `contextlib.closing()` en pruebas/demo. |
-| IA-07 | Revision de seguridad | Checklist manual en texto | **Modifico** | Auditoria automatizada AST (`auditar_seguridad.py`) integrada a `unittest`. |
+| ID | Agente Consultado | Tema | Sugerencia Inicial IA | Decision | Mejora Tecnica Implementada |
+| --- | --- | --- | --- | --- | --- |
+| IA-01 | Agente 3 (Seguridad) | Hashing de contrasenas | `hashlib.sha256` con sal | **Descarto** | `Argon2id` (64 MiB, 3 iter., sal 16 bytes) via `cryptography`. |
+| IA-02 | Agente 3 (Seguridad) | Correo y PII en SQLite | Cifrar RUT/fono y dejar correo en texto plano | **Modifico** | Cifrar tambien `correo` con Fernet + agregar `correo_indice` HMAC-SHA256. |
+| IA-03 | Agente 2 (Backend BD) | Descuento de cupos en reserva | `SELECT` previo y luego `UPDATE` separado | **Modifico** | `UPDATE` condicional atomico (`WHERE cupos_disponibles >= ?`) + `CHECK` SQL. |
+| IA-04 | Agente 1 y 2 (UML/POO) | Roles y calculo de precios | Condicionales `if/elif` procedurales | **Modifico** | `Usuario(ABC)` + `PoliticaPrecio(ABC)` (Strategy) con herencia y polimorfismo real. |
+| IA-05 | Agente 3 (Seguridad) | Mensajes de error en login | Distinguir usuario inexistente vs clave mala | **Descarto** | Mensaje generico `"Credenciales invalidas."` + bloqueo temporal persistente. |
+| IA-06 | Agente 2 y 3 (BD/QA) | Cierre de SQLite en Windows | `with sqlite3.connect(...)` sin `.close()` | **Modifico** | `finally: con.close()` en `GestorConexion` y `contextlib.closing()` en pruebas/demo. |
+| IA-07 | Agente 3 (QA/Auditoria) | Revision de seguridad | Checklist manual en texto | **Modifico** | Auditoria automatizada AST (`auditar_seguridad.py`) integrada a `unittest`. |
 
 ---
 

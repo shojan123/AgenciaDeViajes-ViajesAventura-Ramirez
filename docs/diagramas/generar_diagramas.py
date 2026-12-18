@@ -730,12 +730,162 @@ def generar_modelo_tablas() -> None:
     _guardar(fig, "modelo_tablas")
 
 
+def generar_arquitectura_sistema() -> None:
+    fig, ax = plt.subplots(figsize=(15.5, 8.6))
+    ax.set_xlim(0, 16.0)
+    ax.set_ylim(0, 9.0)
+    ax.axis("off")
+
+    ax.text(
+        8.0,
+        8.65,
+        "Arquitectura en 5 Capas y Flujo de Seguridad — Sistema Viajes Aventura",
+        ha="center",
+        va="center",
+        fontsize=13.5,
+        fontweight="bold",
+        color=COLOR_TEXTO,
+    )
+
+    # 5 capas apiladas a la izquierda (x: 0.4 .. 10.6)
+    capas = [
+        (
+            7.05,
+            1.15,
+            "#DBEAFE",
+            "1. Capa de Presentacion (CLI)",
+            "main.py  |  cli/interfaz.py (InterfazConsola, ContenedorAplicacion)",
+            "Menus por rol (Admin/Cliente), getpass oculto, formato CLP, errores limpios",
+        ),
+        (
+            5.55,
+            1.15,
+            "#E0E7FF",
+            "2. Capa de Servicios de Aplicacion",
+            "auth_service.py  |  destino_service.py  |  paquete_service.py  |  reserva_service.py",
+            "Reglas de negocio, RBAC (exigir_permiso), bloqueo fuerza bruta, cotizacion",
+        ),
+        (
+            4.05,
+            1.15,
+            "#ECFDF5",
+            "3. Capa de Dominio (POO)",
+            "usuario.py (ABC) | politica_precio.py (ABC) | destino.py | paquete.py | reserva.py | validaciones.py",
+            "Encapsulamiento (@property), abstraccion, herencia, polimorfismo y RUT mod-11",
+        ),
+        (
+            2.55,
+            1.15,
+            "#FEF3C7",
+            "4. Capa de Repositorios (Persistencia)",
+            "base.py (ABC) | usuario_repo.py | destino_repo.py | paquete_repo.py | reserva_repo.py | auditoria_repo.py",
+            "Patron Repository, SQL 100% parametrizado (?), reservas atomicas anti-sobreventa",
+        ),
+        (
+            0.95,
+            1.25,
+            "#F1F5F9",
+            "5. Capa de Infraestructura y Datos",
+            "configuracion.py (.env) | seguridad.py (Argon2id+Fernet+HMAC) | conexion.py (WAL+FK) | auditoria.py",
+            "SQLite 3 (6 tablas normalizadas: db/schema.sql)  +  logs/seguridad.log  +  .env (fuera de Git)",
+        ),
+    ]
+
+    for y0, h, bg, titulo, modulos, detalle in capas:
+        box = FancyBboxPatch(
+            (0.4, y0),
+            10.2,
+            h,
+            boxstyle="round,pad=0.04,rounding_size=0.14",
+            facecolor=bg,
+            edgecolor=COLOR_AZUL_BORDE,
+            linewidth=1.4,
+            zorder=2,
+        )
+        ax.add_patch(box)
+        ax.text(0.65, y0 + h - 0.24, titulo, ha="left", va="center", fontsize=10.0, fontweight="bold", color=COLOR_TEXTO, zorder=3)
+        ax.text(0.65, y0 + h / 2 - 0.04, modulos, ha="left", va="center", fontsize=7.4, family="monospace", color="#1E3A5F", zorder=3)
+        ax.text(0.65, y0 + 0.22, detalle, ha="left", va="center", fontsize=8.3, color="#334155", zorder=3)
+
+    # Flechas verticales entre capas
+    for y_top, y_bot in [(7.05, 6.70), (5.55, 5.20), (4.05, 3.70), (2.55, 2.20)]:
+        ax.annotate(
+            "",
+            xy=(5.5, y_bot),
+            xytext=(5.5, y_top),
+            arrowprops=dict(arrowstyle="-|>", color=COLOR_AZUL_BORDE, lw=1.5, mutation_scale=13),
+            zorder=4,
+        )
+
+    # Panel derecho: Gobierno Multi-Agente + QA/Seguridad (x: 11.2 .. 15.6)
+    ax.add_patch(
+        FancyBboxPatch(
+            (11.15, 0.95),
+            4.55,
+            7.25,
+            boxstyle="round,pad=0.04,rounding_size=0.16",
+            facecolor="#F8FAFC",
+            edgecolor=COLOR_ACENTO,
+            linewidth=1.5,
+            linestyle="--",
+            zorder=1,
+        )
+    )
+    ax.text(
+        13.42,
+        7.90,
+        "Gobierno Agil Multi-Agente\n(Liderado por Benjamin Ramirez)",
+        ha="center",
+        va="center",
+        fontsize=9.6,
+        fontweight="bold",
+        color=COLOR_ACENTO,
+        zorder=3,
+    )
+
+    bloques_der = [
+        (6.45, 0.95, "#DBEAFE", "Lider / Product Owner (Humano)", "Prioriza MoSCoW, valida criterios,\naprueba o descarta cada entregable"),
+        (5.15, 0.95, "#E8F0FE", "Agente 1: Analista y Modelado", "RF/RNF, BPMN 2.0, UML, DER\ny matriz de trazabilidad"),
+        (3.85, 0.95, "#ECFDF5", "Agente 2: Backend POO y BD", "Entidades POO, SQLite, CRUD,\nservicios atomicos y CLI"),
+        (2.55, 0.95, "#FEF3C7", "Agente 3: Seguridad y QA", "Argon2id/Fernet/HMAC, OWASP,\n22 pruebas y auditar_seguridad.py"),
+        (1.20, 1.00, "#DCFCE7", "Puerta de Calidad (DoD)", "22/22 unittest OK + 0 hallazgos AST\n+ demo reproducible + bitacora_ia.md"),
+    ]
+    for y0, h, bg, tit, desc in bloques_der:
+        ax.add_patch(
+            FancyBboxPatch(
+                (11.4, y0),
+                4.05,
+                h,
+                boxstyle="round,pad=0.03,rounding_size=0.12",
+                facecolor=bg,
+                edgecolor=COLOR_AZUL_BORDE,
+                linewidth=1.2,
+                zorder=2,
+            )
+        )
+        ax.text(13.42, y0 + h - 0.25, tit, ha="center", va="center", fontsize=8.6, fontweight="bold", color=COLOR_TEXTO, zorder=3)
+        ax.text(13.42, y0 + 0.32, desc, ha="center", va="center", fontsize=7.8, color="#334155", zorder=3)
+
+    # Conectores entre paneles
+    for y_con in (6.12, 4.62, 3.12, 1.65):
+        ax.annotate(
+            "",
+            xy=(10.65, y_con),
+            xytext=(11.35, y_con),
+            arrowprops=dict(arrowstyle="<->", linestyle=":", color=COLOR_ACENTO, lw=1.2, mutation_scale=11),
+            zorder=4,
+        )
+
+    _guardar(fig, "arquitectura_sistema")
+
+
 def main() -> None:
     generar_bpmn_reserva()
     generar_bpmn_gestion_paquetes()
     generar_casos_de_uso()
     generar_diagrama_clases()
     generar_modelo_tablas()
+    generar_arquitectura_sistema()
     print("Diagramas generados exitosamente en:", SALIDA)
 
 

@@ -112,11 +112,20 @@ TABLA_TRAZABILIDAD = [
 ]
 
 TABLA_ROLES = [
-    ["Rol Agil", "Responsabilidades Clave", "Aplicacion en Modalidad Individual", "Escalabilidad (2-3 pers.)"],
-    ["Product Owner / Lider", "Vision del cliente, priorizacion MoSCoW, criterios de aceptacion y comunicacion docente.", "Refinamiento semanal contrastado contra guia y rubrica ES4.", "Integrante 1 (Lider)"],
-    ["Scrum Master", "Control de flujo de sprints, gestion de riesgos, cronograma y retrospectivas.", "Timeboxing semanal y puerta DoD estricta antes de cerrar sprint.", "Integrante 1 / rotativo"],
-    ["Desarrollador POO & BD", "Implementar dominio, esquema SQLite, repositorios, servicios y CLI fiel al UML.", "Entregas incrementales por historia con refactorizacion continua.", "Integrante 2"],
-    ["Seguridad & QA", "Controles criptograficos, pruebas de seguridad, auditoria AST y validacion critica IA.", "Revision independiente por sprint con unittest y auditar_seguridad.py.", "Integrante 3"],
+    ["Rol / Agente", "Quien lo ejerce", "Foco de Trabajo Simulado", "Revision y Aprobacion Humana"],
+    ["Lider / PO / Scrum Master", "Benjamin Ramirez (Humano)", "Vision del negocio, priorizacion MoSCoW, sprints, integracion final y defensa.", "Define prompts, valida rubrica y decide Acepto/Modifico/Descarto."],
+    ["Agente 1: Analista y Modelado", "Agente IA (simula Integrante 1)", "Levantamiento de 16 RF y 10 RNF, trazabilidad y borradores BPMN/UML/DER.", "Benjamin verifica cobertura de P1-P5 e inspecciona los 6 diagramas."],
+    ["Agente 2: Backend POO y BD", "Agente IA (simula Integrante 2)", "Implementacion en 5 capas (dominio, repositorio, servicios, cli) y schema.sql.", "Benjamin impone ABC/Strategy, transacciones atomicas y cierre SQLite."],
+    ["Agente 3: Seguridad y QA", "Agente IA (simula Integrante 3)", "Analisis OWASP/CWE, 22 pruebas unittest, demo y auditar_seguridad.py (AST).", "Benjamin descarta SHA-256, exige Argon2id+Fernet+HMAC y 0 hallazgos AST."],
+]
+
+TABLA_ARQUITECTURA = [
+    ["Capa", "Modulos del Repositorio", "Responsabilidad Principal", "Aislamiento / Regla"],
+    ["1. Presentacion (CLI)", "main.py, cli/interfaz.py", "Menus por rol, getpass oculto, formato CLP, errores limpios.", "Invoca solo a servicios/."],
+    ["2. Servicios", "auth_service, destino_service, paquete_service, reserva_service", "Reglas de negocio, RBAC (exigir_permiso), bloqueo y auditoria.", "Orquesta dominio/ y repositorio/."],
+    ["3. Dominio (POO)", "usuario, politica_precio, destino, paquete, reserva, validaciones", "4 pilares POO, RUT mod-11, politicas Strategy y validaciones.", "Sin dependencia directa de SQLite."],
+    ["4. Repositorios", "base (ABC), usuario/destino/paquete/reserva/auditoria_repo", "Patron Repository, SQL 100% parametrizado (?) y reservas atomicas.", "Mapea filas SQL <-> entidades."],
+    ["5. Infraestructura", "configuracion, seguridad, conexion, auditoria, db/schema.sql", "Carga .env fail-fast, Argon2id/Fernet/HMAC, SQLite WAL+FK y log.", "Unica capa con I/O y criptografia."],
 ]
 
 TABLA_BACKLOG = [
@@ -148,14 +157,14 @@ TABLA_SPRINTS = [
 ]
 
 TABLA_IA = [
-    ["ID", "Tema", "Sugerencia Inicial IA", "Decision", "Refinamiento Tecnico Implementado"],
-    ["IA-01", "Hash de contrasenas", "hashlib.sha256 con sal", "Descarto", "Argon2id (64 MiB, 3 iter., sal 16 bytes) via cryptography."],
-    ["IA-02", "Correo y PII en BD", "Correo en texto plano para SELECT", "Modifico", "Fernet para correo/RUT/fono + indice ciego HMAC-SHA256."],
-    ["IA-03", "Control de cupos", "SELECT previo y UPDATE separado", "Modifico", "UPDATE condicional atomico WHERE cupos_disponibles >= ? + CHECK."],
-    ["IA-04", "Roles y tarifas", "Bloques if/elif procedurales", "Modifico", "Usuario(ABC) y PoliticaPrecio(ABC) con herencia y polimorfismo."],
-    ["IA-05", "Errores de login", "Indicar si el usuario existe", "Descarto", "Mensaje generico unico + bloqueo temporal en BD (anti-enumeracion)."],
-    ["IA-06", "Cierre SQLite Windows", "with sqlite3.connect() sin close()", "Modifico", "finally: con.close() y contextlib.closing() evitando WinError 32."],
-    ["IA-07", "Auditoria seguridad", "Checklist manual en texto", "Modifico", "auditar_seguridad.py basado en AST integrado a unittest."],
+    ["ID", "Agente", "Tema", "Sugerencia Inicial IA", "Decision", "Refinamiento Tecnico Implementado"],
+    ["IA-01", "Agente 3 (Seg.)", "Hash de contrasenas", "hashlib.sha256 con sal", "Descarto", "Argon2id (64 MiB, 3 iter., sal 16B) via cryptography."],
+    ["IA-02", "Agente 3 (Seg.)", "Correo y PII en BD", "Correo en texto plano para SELECT", "Modifico", "Fernet para correo/RUT/fono + indice ciego HMAC-SHA256."],
+    ["IA-03", "Agente 2 (BD)", "Control de cupos", "SELECT previo y UPDATE separado", "Modifico", "UPDATE condicional atomico WHERE cupos_disponibles >= ? + CHECK."],
+    ["IA-04", "Agente 1/2 (POO)", "Roles y tarifas", "Bloques if/elif procedurales", "Modifico", "Usuario(ABC) y PoliticaPrecio(ABC) con herencia y polimorfismo."],
+    ["IA-05", "Agente 3 (Seg.)", "Errores de login", "Indicar si el usuario existe", "Descarto", "Mensaje generico unico + bloqueo temporal en BD."],
+    ["IA-06", "Agente 2/3 (QA)", "Cierre SQLite Windows", "with sqlite3.connect() sin close()", "Modifico", "finally: con.close() y contextlib.closing() evitando WinError 32."],
+    ["IA-07", "Agente 3 (QA)", "Auditoria seguridad", "Checklist manual en texto", "Modifico", "auditar_seguridad.py basado en AST integrado a unittest."],
 ]
 
 TABLA_SEGURIDAD = [
@@ -177,6 +186,11 @@ DIAGRAMAS_INFO = [
     ("Figura 4. Diagrama de Clases UML — Arquitectura Orientada a Objetos (4 Pilares POO).", DIAG / "diagrama_clases.png"),
     ("Figura 5. Modelo Relacional de Tablas en SQLite 3 (6 Tablas Normalizadas).", DIAG / "modelo_tablas.png"),
 ]
+
+FIGURA_ARQUITECTURA = (
+    "Figura 6. Plan de Arquitectura en 5 Capas y Gobierno Agil Multi-Agente — Viajes Aventura.",
+    DIAG / "arquitectura_sistema.png",
+)
 
 REFERENCIAS = [
     "Cuevas Alvarez, A. (2016). Python 3. RA-MA Editorial.",
@@ -305,14 +319,15 @@ def generar_docx() -> None:
 
     # Seccion 3
     doc.add_page_break()
-    doc.add_heading("3. Planificacion Agil del Proyecto (4.1.3)", level=1)
+    doc.add_heading("3. Planificacion Agil y Simulacion de Equipo Multi-Agente (4.1.3)", level=1)
     doc.add_paragraph(
-        "El desarrollo se organizo en 4 Sprints semanales (Semanas 15 a 18). En modalidad "
-        "individual se definieron roles agiles diferenciados con puertas de calidad (DoD) "
-        "para garantizar rigor tecnico y trazabilidad."
+        "El desarrollo se organizo en 4 Sprints semanales (Semanas 15 a 18). Al trabajar de forma "
+        "individual, Benjamin Ramirez asumio el rol de Lider de Proyecto, Product Owner y Revisor "
+        "Tecnico Final, coordinando tres perfiles de agentes IA especializados que simularon a los "
+        "integrantes de un equipo Scrum real bajo estrictas puertas de calidad (Definition of Done)."
     )
-    doc.add_heading("3.1 Roles Agiles y Responsabilidades (4.1.3.G.9)", level=2)
-    _agregar_tabla_docx(doc, TABLA_ROLES, [3.0, 5.4, 5.4, 3.6])
+    doc.add_heading("3.1 Roles Agiles y Agentes Especializados (4.1.3.G.9)", level=2)
+    _agregar_tabla_docx(doc, TABLA_ROLES, [3.1, 3.2, 5.6, 5.5])
 
     doc.add_heading("3.2 Product Backlog Priorizado (4.1.3.G.10)", level=2)
     _agregar_tabla_docx(doc, TABLA_BACKLOG, [1.3, 4.7, 1.3, 0.9, 2.7, 6.5])
@@ -322,13 +337,22 @@ def generar_docx() -> None:
 
     # Seccion 4
     doc.add_page_break()
-    doc.add_heading("4. Implementacion POO en Python y Persistencia SQLite (4.1.4)", level=1)
+    doc.add_heading("4. Plan de Arquitectura, POO en Python y Persistencia SQLite (4.1.4)", level=1)
     doc.add_paragraph(
-        "La solucion se organiza en cinco capas: dominio, infraestructura, repositorio, servicios "
-        "y cli. Se selecciono SQLite 3 (PRAGMA foreign_keys=ON, modo WAL y transacciones ACID) por "
-        "su integridad referencial y portabilidad inmediata, junto a una interfaz de consola CLI "
-        "legible y segura por rol."
+        "La solucion se estructuro en una arquitectura limpia de cinco capas desacopladas con "
+        "inyeccion de dependencias mediante ContenedorAplicacion (cli/interfaz.py), integrando "
+        "SQLite 3 (PRAGMA foreign_keys=ON, modo WAL y transacciones ACID) y una consola CLI "
+        "clara por rol."
     )
+    p_arq = doc.add_paragraph()
+    p_arq.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_arq.add_run().add_picture(str(FIGURA_ARQUITECTURA[1]), width=Inches(6.6))
+    p_arq_cap = doc.add_paragraph(FIGURA_ARQUITECTURA[0])
+    p_arq_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_arq_cap.runs[0].italic = True
+    p_arq_cap.runs[0].font.size = Pt(9)
+
+    _agregar_tabla_docx(doc, TABLA_ARQUITECTURA, [3.2, 4.4, 5.9, 3.9])
     for punto in [
         "Encapsulamiento: atributos privados (_costo_base, _rut, _destinos como tuple inmutable) validados mediante @property.",
         "Abstraccion: clases abstractas Usuario(ABC), PoliticaPrecio(ABC) y RepositorioBase(ABC, Generic[T]).",
@@ -352,13 +376,14 @@ def generar_docx() -> None:
     _agregar_tabla_docx(doc, TABLA_SEGURIDAD, [3.6, 2.5, 6.2, 5.1])
 
     # Seccion 6
-    doc.add_heading("6. Uso Critico de Inteligencia Artificial (4.1.4.I.16 y 4.1.5.I.20)", level=1)
+    doc.add_heading("6. Uso Critico de IA y Trabajo Multi-Agente (4.1.4.I.16 y 4.1.5.I.20)", level=1)
     doc.add_paragraph(
-        "Cada recomendacion generada con apoyo de IA fue evaluada contra criterios de POO, "
-        "integridad transaccional y OWASP antes de su integracion. El registro completo figura "
-        "en docs/bitacora_ia.md y se resume a continuacion:"
+        "Cada recomendacion producida por los tres agentes especializados (Analista/Modelado, "
+        "Backend POO/BD y Seguridad/QA) fue auditada por Benjamin Ramirez frente a POO, "
+        "atomicidad SQL y OWASP antes de aprobarse. El registro completo figura en "
+        "docs/bitacora_ia.md y se resume a continuacion:"
     )
-    _agregar_tabla_docx(doc, TABLA_IA, [1.3, 2.8, 4.2, 1.9, 7.2])
+    _agregar_tabla_docx(doc, TABLA_IA, [1.1, 2.3, 2.5, 3.7, 1.6, 6.2])
 
     # Seccion 7
     doc.add_heading("7. Conclusiones y Referencias Bibliograficas", level=1)
@@ -482,14 +507,16 @@ def generar_pdf() -> None:
         _tabla_pdf(TABLA_TRAZABILIDAD, [1.0, 2.3, 2.2, 1.8, 3.1, 2.3, 5.3], 7.1),
         PageBreak(),
 
-        Paragraph("3. Planificacion Agil del Proyecto (4.1.3)", st_h1),
+        Paragraph("3. Planificacion Agil y Simulacion de Equipo Multi-Agente (4.1.3)", st_h1),
         Paragraph(
-            "La gestion agil se estructuro en 4 Sprints semanales (Semanas 15 a 18), separando "
-            "explicitamente los roles agiles en modalidad individual con puertas de calidad (DoD).",
+            "La gestion agil se estructuro en 4 Sprints semanales (Semanas 15 a 18). En modalidad "
+            "individual, Benjamin Ramirez lidero el proyecto como Product Owner y Revisor Tecnico "
+            "Final, coordinando tres agentes IA especializados que simularon integrantes de equipo "
+            "(Analista/Modelado, Backend POO/BD y Seguridad/QA) bajo puertas estrictas de calidad.",
             st_body,
         ),
-        Paragraph("3.1 Roles Agiles y Responsabilidades (4.1.3.G.9)", st_h2),
-        _tabla_pdf(TABLA_ROLES, [3.1, 5.5, 5.6, 3.8], 7.5),
+        Paragraph("3.1 Roles Agiles y Agentes Especializados (4.1.3.G.9)", st_h2),
+        _tabla_pdf(TABLA_ROLES, [3.1, 3.3, 5.8, 5.8], 7.4),
         Spacer(1, 6),
         Paragraph("3.2 Product Backlog Priorizado (4.1.3.G.10)", st_h2),
         _tabla_pdf(TABLA_BACKLOG, [1.2, 4.9, 1.2, 0.9, 2.8, 7.0], 7.2),
@@ -498,10 +525,11 @@ def generar_pdf() -> None:
         _tabla_pdf(TABLA_SPRINTS, [1.8, 1.7, 3.7, 3.2, 7.6], 7.4),
         PageBreak(),
 
-        Paragraph("4. Implementacion POO en Python y Persistencia SQLite (4.1.4)", st_h1),
+        Paragraph("4. Plan de Arquitectura, POO en Python y Persistencia SQLite (4.1.4)", st_h1),
         Paragraph(
-            "La arquitectura en 5 capas (dominio, infraestructura, repositorio, servicios, cli) "
-            "implementa fielmente el modelo UML aplicando los cuatro pilares de POO: encapsulamiento "
+            "La solucion se organiza en cinco capas desacopladas (Presentacion CLI, Servicios, "
+            "Dominio POO, Repositorios e Infraestructura) ensambladas mediante ContenedorAplicacion. "
+            "Implementa fielmente el modelo UML aplicando los cuatro pilares de POO: encapsulamiento "
             "(@property con validaciones y tupla inmutable de destinos), abstraccion (Usuario, "
             "PoliticaPrecio y RepositorioBase como ABC), herencia (Cliente/Administrador y 3 politicas "
             "de precio) y polimorfismo (obtener_permisos y calcular_total). La persistencia en SQLite 3 "
@@ -509,6 +537,18 @@ def generar_pdf() -> None:
             "atomicas anti-sobreventa, verificados por 22 pruebas unitarias/integracion aprobadas.",
             st_body,
         ),
+    ])
+
+    img_arq = RLImage(str(FIGURA_ARQUITECTURA[1]))
+    esc_arq = min((17.6 * cm) / img_arq.imageWidth, (9.4 * cm) / img_arq.imageHeight)
+    img_arq.drawWidth = img_arq.imageWidth * esc_arq
+    img_arq.drawHeight = img_arq.imageHeight * esc_arq
+    story.append(img_arq)
+    story.append(Paragraph(FIGURA_ARQUITECTURA[0], st_cap))
+    story.append(_tabla_pdf(TABLA_ARQUITECTURA, [3.2, 4.6, 6.2, 4.0], 7.3))
+    story.append(PageBreak())
+
+    story.extend([
         Paragraph("5. Seguridad de Acceso, Proteccion de Datos y Evaluacion (4.1.5)", st_h1),
         Paragraph(
             "Autenticacion implementada con librerias oficiales PyPI (cryptography 51.0.1 y "
@@ -520,13 +560,14 @@ def generar_pdf() -> None:
         ),
         _tabla_pdf(TABLA_SEGURIDAD, [3.6, 2.6, 6.4, 5.4], 7.4),
         Spacer(1, 8),
-        Paragraph("6. Uso Critico de Inteligencia Artificial (4.1.4.I.16 y 4.1.5.I.20)", st_h1),
+        Paragraph("6. Uso Critico de IA y Trabajo Multi-Agente (4.1.4.I.16 y 4.1.5.I.20)", st_h1),
         Paragraph(
-            "Todas las recomendaciones asistidas por IA fueron revisadas criticamente antes de "
+            "Todas las recomendaciones producidas por los tres agentes especializados fueron "
+            "validadas, modificadas o descartadas criticamente por Benjamin Ramirez antes de "
             "integrarse (detalle completo en docs/bitacora_ia.md):",
             st_body,
         ),
-        _tabla_pdf(TABLA_IA, [1.3, 2.8, 4.3, 1.8, 7.8], 7.4),
+        _tabla_pdf(TABLA_IA, [1.1, 2.3, 2.6, 3.8, 1.7, 6.5], 7.1),
         Spacer(1, 8),
         Paragraph("7. Conclusiones y Referencias Bibliograficas", st_h1),
         Paragraph(

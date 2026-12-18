@@ -2,7 +2,8 @@
 
 Solucion integral en Python con Programacion Orientada a Objetos (POO), persistencia relacional en SQLite 3 y controles de seguridad con librerias oficiales, desarrollada para la **Evaluacion Sumativa 4 (Unidad 4)** de **TI3021 — Programacion Orientada a Objetos Seguro** (INACAP).
 
-- **Autor:** Benjamin Ramirez (desarrollo individual)
+- **Autor:** Benjamin Ramirez (desarrollo individual bajo liderazgo humano con 3 agentes especializados simulando integrantes: Analisis/Modelado, Backend POO/BD y Seguridad/QA)
+- **Arquitectura:** 5 capas desacopladas (`cli` → `servicios` → `dominio` → `repositorio` → `infraestructura`), documentada en `docs/diagramas/arquitectura_sistema.png`
 - **Interfaz:** Consola CLI interactiva por rol (`Administrador` y `Cliente`)
 - **Base de datos:** SQLite 3 normalizada (`PRAGMA foreign_keys = ON`, modo WAL, transacciones atomicas y SQL 100% parametrizado)
 - **Seguridad:** `cryptography` (**Argon2id** + **Fernet** + indice ciego **HMAC-SHA256**), `python-dotenv`, bloqueo contra fuerza bruta, RBAC polimorfico y auditoria dual (archivo + BD)
@@ -28,7 +29,7 @@ Solucion integral en Python con Programacion Orientada a Objetos (POO), persiste
 ├── cli/                            # Menus de consola claros por rol
 ├── tests/                          # 22 pruebas unitarias, integracion, seguridad y auditoria
 └── docs/
-    ├── diagramas/                  # BPMN 2.0, Casos de Uso, Clases UML y Modelo Relacional (PNG + SVG)
+    ├── diagramas/                  # BPMN 2.0, Casos de Uso, Clases UML, DER y Arquitectura 5 capas (PNG + SVG)
     ├── bitacora_ia.md              # Analisis critico de uso de IA y matriz OWASP/CWE
     ├── guia_defensa_individual.md  # Guia de preparacion para defensa argumentativa (50%)
     ├── Informe_Tecnico_Viajes_Aventura_ES4.md

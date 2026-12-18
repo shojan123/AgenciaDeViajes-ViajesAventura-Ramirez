@@ -46,9 +46,13 @@ Que demuestra cada uno:
   - **Codigo Python:** `dominio/paquete.py`, `dominio/politica_precio.py`, `servicios/reserva_service.py`, `repositorio/reserva_repo.py::crear_atomica`.
   - **Prueba:** `tests/test_persistencia_crud.py::test_reservas_atomicas_historial_sobreventa_y_cancelacion`.
 
-### C. Planificacion Agil y Tiempos en Modalidad Individual (4.1.3.I.12 — 3 pts)
-- **Pregunta tipica:** *"¿Como aplicaste metodologia agil trabajando solo?"*
-- **Respuesta:** Se separaron explicitamente los sombreros de rol (*Product Owner / Lider*, *Scrum Master*, *Desarrollador POO/BD* y *Seguridad/QA*) en **4 Sprints de 1 semana** (Semanas 15 a 18), con 16 Historias de Usuario priorizadas por MoSCoW y Fibonacci, Definition of Done estricta (pruebas + auditoria AST verde antes de cerrar cada sprint) y entregables verificables por semana.
+### C. Planificacion Agil, Arquitectura y Equipo Multi-Agente (4.1.3.I.12 — 3 pts)
+- **Pregunta tipica:** *"¿Como aplicaste metodologia agil y organizaste la arquitectura trabajando solo?"*
+- **Respuesta:** Asumi el rol humano de **Lider de Proyecto, Product Owner y Revisor Tecnico**, coordinando **3 perfiles de agentes IA especializados** que simularon los integrantes de un equipo real:
+  1. **Agente 1 (Analista/Modelado):** borradores de RF/RNF, BPMN 2.0, Casos de Uso, UML y DER.
+  2. **Agente 2 (Backend POO/BD):** capas `dominio/`, `repositorio/`, `servicios/`, `cli/` y `db/schema.sql`.
+  3. **Agente 3 (Seguridad/QA):** analisis OWASP/CWE, 22 pruebas `unittest` y auditoria AST (`auditar_seguridad.py`).
+  El trabajo se ejecuto en **4 Sprints semanales** (Semanas 15–18) sobre una **arquitectura limpia en 5 capas** (`docs/diagramas/arquitectura_sistema.png`), aplicando puertas de calidad (DoD) donde yo revise, modifique o descarte cada salida antes de integrarla.
 
 ### D. Pilares de POO en el Codigo (4.1.4.G.13)
 - **Encapsulamiento:** atributos privados `_costo_base`, `_rut`, `_destinos` (expuesto como `tuple` inmutable) con `@property` que validan antes de asignar.
